@@ -229,12 +229,14 @@ Google Cloud **project IDs** (what commands need) differ from the display names:
 
 ### Google Maps keys
 
-| Key | Restricted to | Lives in | Used by |
-|---|---|---|---|
-| **Server key**, nonprod | Routes API, Places API (New) | Secret Manager `google-maps-api-key` in `routes-nonprod`; also the repo-root `.env` for `proxy:live` | Proxy (local and staging) |
-| **Server key**, prod | Routes API, Places API (New) | Secret Manager `google-maps-api-key` in `routes-prod` only | Production proxy |
-| **iOS key**, nonprod | Maps SDK for iOS; bundle IDs `com.rebound.routes.dev` and `com.rebound.routes` | `apps/mobile/.env` (`GOOGLE_MAPS_IOS_KEY`) and EAS `preview` | Map tiles in local and staging builds |
-| **iOS key**, prod | Maps SDK for iOS; `com.rebound.routes` | EAS `production` (sensitive) | Map tiles in the store build |
+| Key | Console name | Restricted to | Lives in | Used by |
+|---|---|---|---|---|
+| **Server key**, nonprod | `staging-server` | Routes API, Places API (New) | Secret Manager `google-maps-api-key` in `routes-nonprod`; also the repo-root `.env` for `proxy:live` | Proxy (local and staging) |
+| **Server key**, prod | `prod-server` | Routes API, Places API (New) | Secret Manager `google-maps-api-key` in `routes-prod` only | Production proxy |
+| **iOS key**, nonprod | `ios` | Maps SDK for iOS; bundle IDs `com.rebound.routes.dev` and `com.rebound.routes` | `apps/mobile/.env` (`GOOGLE_MAPS_IOS_KEY`) and EAS `preview` | Map tiles in local and staging builds |
+| **iOS key**, prod | `ios` | Maps SDK for iOS; `com.rebound.routes` | EAS `production` (sensitive) | Map tiles in the store build |
+
+The console names are under APIs & Services → Credentials in each project. These four are the only keys. The unrestricted "Maps Platform API Key" that Google creates with each project was deleted from both projects in December 2026; if Google creates another, restrict or delete it.
 
 Server keys never go in the app: anything in an app can be extracted. iOS keys are safe to ship because Google only accepts them from the listed bundle IDs. No key is ever committed. `.env` files are git-ignored.
 

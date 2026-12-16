@@ -23,11 +23,16 @@ There's no over-the-air update channel (`expo-updates`) yet. Every change ships 
 |---|---|---|
 | EAS project `routes` (owner `triet05`) | `app.config.ts` `owner` and `extra.eas.projectId` | Done |
 | `EXPO_TOKEN` | GitHub → repository secrets | Done |
-| `GOOGLE_MAPS_IOS_KEY` | expo.dev → project → Environment variables, visibility **Sensitive**, in **preview** and **production** | To do |
-| Signing (distribution certificate and provisioning profile) | Created by EAS on the first build, run from a terminal (see below) | To do |
-| App Store Connect API key, for submitting | Created by EAS on the first `eas submit`, run from a terminal | To do |
+| `GOOGLE_MAPS_IOS_KEY` | expo.dev → project → Environment variables, visibility **Sensitive**, in **preview** and **production** | Done |
+| Signing (distribution certificate and provisioning profile) | Created by EAS on the first build, run from a terminal (see below) | Done |
+| App Store Connect API key, for submitting | Created by EAS on the first `eas submit`, run from a terminal | Done |
 
-Use the **iOS** Maps key from `routes-prod`, restricted to Maps SDK for iOS and `com.rebound.routes`, for both environments. The server key never goes into the app.
+Each EAS environment uses its own **iOS** Maps key (console name `ios`, restricted to Maps SDK for iOS):
+
+- **preview:** the key from `routes-nonprod`, which accepts `com.rebound.routes.dev` and `com.rebound.routes`.
+- **production:** the key from `routes-prod`, which accepts `com.rebound.routes` only.
+
+Details are in [OVERVIEW.md → Google Maps keys](OVERVIEW.md#google-maps-keys). The server key never goes into the app.
 
 ## First build (from your Mac, once)
 
@@ -73,9 +78,9 @@ Tracked on issue #37. Ticked items are complete for 1.0.
 - [ ] **App Privacy label** → App Store Connect → App Privacy. Enter the answers in [privacy.md](privacy.md#app-store-connect--app-privacy-answers), then **Publish**.
 
 ### 3. Production build
-- [ ] If this isn't the first release, bump `version` in `app.config.ts` and merge.
-- [ ] GitHub → Actions → **App release** → profile `production`, submit on → approve the `production` environment.
-- [ ] When it appears in TestFlight, check that a search and a route work. This build uses the **production** proxy.
+- [x] If this isn't the first release, bump `version` in `app.config.ts` and merge. (First release: 1.0.0.)
+- [x] GitHub → Actions → **App release** → profile `production`, submit on → approve the `production` environment. (1.0.0 build 5.)
+- [x] When it appears in TestFlight, check that a search and a route work. This build uses the **production** proxy.
 
 ### 4. Store listing (App Store Connect → the 1.0 version page and App Information)
 - [ ] **Screenshots:** 6.9″ iPhone, 1320 × 2868, 3 to 10 images. Take them in the iPhone 17 Pro Max simulator with `xcrun simctl io booted screenshot ~/Desktop/shot-1.png`. Good candidates: Home, Results (three routes), Route detail, Cheapest mode.

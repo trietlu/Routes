@@ -65,14 +65,15 @@ Live calls are billed to `routes-nonprod`. (`proxy:dev` always forces mock mode,
 
 **Google map tiles in the simulator:**
 
-1. Put a non-prod **iOS** key, restricted to Maps SDK for iOS and `com.routes.app.dev`, in `apps/mobile/.env`:
+1. Put the non-prod **iOS** key in `apps/mobile/.env`. In the Google Cloud console it's the key named **ios** in `routes-nonprod` (`routes-dev-512619`) → APIs & Services → Credentials. It accepts the bundle IDs `com.rebound.routes.dev` and `com.rebound.routes`, so set `IOS_BUNDLE_IDENTIFIER=com.rebound.routes.dev` too. The prod key accepts only `com.rebound.routes` and leaves a dev build's map blank. See [OVERVIEW.md → Google Maps keys](OVERVIEW.md#google-maps-keys).
 
    ```
+   IOS_BUNDLE_IDENTIFIER=com.rebound.routes.dev
    GOOGLE_MAPS_IOS_KEY=<key>
    EXPO_PUBLIC_MAP_PROVIDER=google
    ```
 
-2. Rebuild with `npm run ios -w @routes/mobile`. Expo loads that file automatically.
+2. Regenerate the native project and rebuild: `rm -rf apps/mobile/ios && npm run ios -w @routes/mobile`. A plain `npm run ios` reuses the existing `ios/` folder, which lacks the Google Maps SDK, so the map stays blank. Check that the `env: export` line at the start of the build lists `GOOGLE_MAPS_IOS_KEY`.
 
 ## Commands
 
@@ -163,6 +164,11 @@ npx jest -t "RC-RANK-02"                     # one test by ID
 | `git` or `xcodebuild` errors about the Xcode license | `sudo xcodebuild -license accept` |
 | `expo run:ios` fails resolving Swift packages | Expo SDK 57 needs Xcode 26 or later (Swift tools 6.2). Check with `xcodebuild -version`. |
 | Build fails with `cannot find type '__ObjC::expo'` or "this SDK is not supported by the compiler" | Precompiled Expo modules don't match your Xcode's Swift. Xcode 27 needs `expo` 57.0.31 or later (`expo-modules-core` 57.0.24 or later). Run `npm ci` after pulling, then delete `apps/mobile/ios` and rebuild. |
+| Build fails in `expo-sqlite` with `cannot find 'exsqlite3_open' in scope` | `pod install` copies `sqlite3.c` and `sqlite3.h` into `node_modules/expo-sqlite/ios/`, and reinstalling `node_modules` deletes them. `npm run ios` skips `pod install` when versions haven't changed. Delete `apps/mobile/ios` and rebuild. Don't delete only `apps/mobile/ios/build`: it holds generated codegen files as well as build output. |
+| `--device "iPhone 17 Pro Max"` fails with "Unable to boot device … cannot determine the runtime bundle" | Another simulator with that name has a deleted iOS runtime. Pass the working device's UDID (`xcrun simctl list devices available`), or remove broken ones with `xcrun simctl delete unavailable`. |
+| No Simulator window appears (Xcode 27) | Xcode 27 has no separate Simulator app; simulators show in **DeviceHub** (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`). Screenshots: `xcrun simctl io booted screenshot <file>.png`. |
+| App stays on the splash screen | It never fetched the JS bundle from Metro. With Metro running, press **r** in the Metro terminal, or relaunch the app. |
+| Map is blank with `EXPO_PUBLIC_MAP_PROVIDER=google` | The native project predates the setting, or the key doesn't accept the build's bundle ID. See "Google map tiles in the simulator" above. |
 | `apps/mobile/tsconfig.json` shows as modified after a build | Expo rewrites it. Discard with `git checkout apps/mobile/tsconfig.json`; don't commit it. |
 | App shows "Couldn't load routes" or "You're offline" | Is `npm run proxy:dev` running on :8080? Check with `curl localhost:8080/healthz`. |
 | Map routes are far from the blue dot | Set the simulator location to 39.7392, -104.9903. |

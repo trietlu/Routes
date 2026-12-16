@@ -16,7 +16,7 @@ import { getAppConfig } from '../../config/env';
 import { coreT, t } from '../../i18n';
 import { routeColor, useTheme } from '../../theme';
 import { AppText } from '../common/AppText';
-import { CONTINENTAL_US } from '../home/HomeMap';
+import { CONTINENTAL_US, sheetPadding } from '../home/HomeMap';
 
 /** Line widths: the selected route is drawn thicker and on top (UX § Visual language). */
 export const SELECTED_WIDTH = 7;
@@ -86,15 +86,20 @@ export function ResultsMap({
         }
       : CONTINENTAL_US;
 
+  const isGoogle = provider === PROVIDER_GOOGLE;
+  const padding = useMemo(() => sheetPadding(isGoogle, sheetHeight), [isGoogle, sheetHeight]);
+
   // Fit every route above the sheet on load, on mode change and when the sheet resizes.
+  // Google fits inside its map padding, which already excludes the sheet.
   useEffect(() => {
     const all = lines.flatMap((line) => line.coords);
     if (all.length === 0) return;
+    const bottom = isGoogle ? SHEET_MARGIN : sheetHeight + SHEET_MARGIN;
     map.current?.fitToCoordinates(all, {
-      edgePadding: { ...EDGE, bottom: sheetHeight + SHEET_MARGIN },
+      edgePadding: { ...EDGE, bottom },
       animated: true,
     });
-  }, [lines, mode, sheetHeight]);
+  }, [lines, mode, sheetHeight, isGoogle]);
 
   return (
     <MapView
@@ -102,6 +107,7 @@ export function ResultsMap({
       provider={provider}
       style={StyleSheet.absoluteFill}
       initialRegion={initialRegion}
+      mapPadding={padding}
       testID={testID}
     >
       {lines.map(({ option, coords }) => {

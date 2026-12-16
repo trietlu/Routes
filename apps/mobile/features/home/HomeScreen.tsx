@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -51,6 +52,7 @@ export function HomeScreen() {
   const { places } = useStorage();
   const location = useCurrentLocation();
   const { isOffline } = useNetworkStatus();
+  const [sheetHeight, setSheetHeight] = useState(0);
   const start = useTrip((s) => s.start);
   const destination = useTrip((s) => s.destination);
   const mode = useTrip((s) => s.mode);
@@ -140,7 +142,7 @@ export function HomeScreen() {
 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.background }]}>
-      <HomeMap coords={coords} />
+      <HomeMap coords={coords} sheetHeight={sheetHeight} />
       <SafeAreaView
         edges={['top']}
         style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.sm }}
@@ -217,6 +219,8 @@ export function HomeScreen() {
       </SafeAreaView>
 
       <View
+        onLayout={(event) => setSheetHeight(event.nativeEvent.layout.height)}
+        testID="home-sheet"
         style={[
           styles.sheet,
           {

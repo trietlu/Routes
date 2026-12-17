@@ -44,6 +44,8 @@ export const APP_STRINGS = {
   'home.retry': 'Retry',
   'home.change': 'Change',
   'home.remove': 'Remove',
+  // Google requires this exact text as the logo's accessibility label; never translate it.
+  'attribution.googleMaps': 'Google Maps',
   'search.back': 'Back',
   'search.fromPlaceholder': 'Search for a start',
   'search.toPlaceholder': 'Search for a destination',

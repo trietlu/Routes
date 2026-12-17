@@ -1,3 +1,4 @@
+import * as ReactNative from 'react-native';
 import * as Location from 'expo-location';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import {
@@ -220,6 +221,33 @@ describe('Screen 3 — Search', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Work, 2 Work Ave' }));
     expect(await screen.findByText('Ranked by travel time')).toBeTruthy(); // Results
     expect((await storage.places.listRecents())[0]!.placeId).toBe('work-1');
+  });
+
+  it('shows the Google Maps logo under Google suggestions, and only then', async () => {
+    await open('/search?field=to');
+    // Before typing (recents and saved places): no logo.
+    expect(screen.queryByTestId('google-maps-attribution')).toBeNull();
+    await fireEvent.changeText(input(), 'Union');
+    await screen.findByText('Union Station');
+    expect(screen.getByRole('image', { name: 'Google Maps' })).toBeTruthy();
+    // No results: nothing from Google on screen, so no logo.
+    await fireEvent.changeText(input(), 'Zebra');
+    await screen.findByText("No places match 'Zebra'");
+    expect(screen.queryByTestId('google-maps-attribution')).toBeNull();
+  });
+
+  it('uses the white Google Maps logo in dark mode and the gray one in light mode', async () => {
+    const scheme = jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('light');
+    await open('/search?field=to');
+    await fireEvent.changeText(input(), 'Union');
+    await screen.findByText('Union Station');
+    const light = screen.getByTestId('google-maps-attribution').props.source;
+    scheme.mockReturnValue('dark');
+    await fireEvent.changeText(input(), 'Union ');
+    await waitFor(() =>
+      expect(screen.getByTestId('google-maps-attribution').props.source).not.toEqual(light),
+    );
+    scheme.mockRestore();
   });
 
   it('UI-SRCH-04: no results, and error with Retry', async () => {

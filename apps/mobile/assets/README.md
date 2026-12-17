@@ -7,6 +7,10 @@
 | `splash.svg` / `splash-dark.svg` | **Sources** for the splash screen: the icon's routes and pin (no grid), the word "Routes" and the tagline "Get there fast or cheap". The dark version uses the dark-theme colours. | — |
 | `splash-icon.png` / `splash-icon-dark.png` | Rendered splash images: 800×1180, transparent, shown 220 pt wide on `#FAF7F2` (light) or `#121212` (dark) | `expo-splash-screen` plugin in `app.config.ts` |
 
+| `attribution/google-maps-{gray,white}[@2x,@3x].png` | Google's official **Google Maps** logo, unmodified, from the [Google Maps attribution assets](https://developers.google.com/maps/documentation/places/web-service/policies) (`GoogleMaps_Logo_Gray` and `GoogleMaps_Logo_White`; Google's 4x file is used as `@3x`). Gray on the light background, white on the dark one. | `GoogleMapsAttribution` under Search suggestions (required for Places results shown without a Google map) |
+
+Don't edit or recolour the Google Maps logos; Google's terms forbid modifying them. Replace them only with newer official files.
+
 ## Changing the artwork
 
 1. Edit the SVGs (any editor, or by hand; they're plain SVG).

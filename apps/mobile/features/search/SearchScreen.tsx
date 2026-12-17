@@ -19,6 +19,7 @@ import { type PlaceInput, type SavedKind } from '../../storage/places';
 import { MIN_TOUCH_TARGET, useTheme } from '../../theme';
 import { useStorage } from '../app/services';
 import { AppText } from '../common/AppText';
+import { GoogleMapsAttribution } from '../common/GoogleMapsAttribution';
 import { BackIcon, ClockIcon, CloseIcon, HomeIcon, PinIcon, WorkIcon } from '../common/icons';
 import { fieldView } from '../home/HomeScreen';
 import { PlaceRow } from '../home/PlaceRow';
@@ -242,51 +243,55 @@ export function SearchScreen({ target }: { target: SearchTarget }) {
             <AppText secondary>{t('search.noResults', { query: query.trim() })}</AppText>
           </View>
         ) : (
-          results.map((suggestion) => {
-            const distance =
-              suggestion.distanceMeters !== undefined && origin !== null
-                ? formatDistance(suggestion.distanceMeters, coreT)
-                : null;
-            return (
-              <Pressable
-                key={suggestion.placeId}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  distance
-                    ? t('search.suggestionWithDistance', {
-                        name: suggestion.primaryText,
-                        address: suggestion.secondaryText,
-                        distance,
-                      })
-                    : t('search.suggestionLabel', {
-                        name: suggestion.primaryText,
-                        address: suggestion.secondaryText,
-                      })
-                }
-                onPress={() => void pickSuggestion(suggestion)}
-                testID={`suggestion-${suggestion.placeId}`}
-                style={[
-                  styles.suggestion,
-                  { borderColor: theme.colors.border, gap: theme.spacing.md },
-                ]}
-              >
-                <View style={[styles.suggestionIcon, { backgroundColor: theme.colors.border }]}>
-                  <PinIcon color={theme.colors.text} />
-                </View>
-                <View style={styles.fill}>
-                  <AppText variant="heading">{suggestion.primaryText}</AppText>
-                  <AppText variant="secondary" secondary>
-                    {suggestion.secondaryText}
-                  </AppText>
-                </View>
-                {distance ? (
-                  <AppText variant="secondary" secondary>
-                    {distance}
-                  </AppText>
-                ) : null}
-              </Pressable>
-            );
-          })
+          <>
+            {results.map((suggestion) => {
+              const distance =
+                suggestion.distanceMeters !== undefined && origin !== null
+                  ? formatDistance(suggestion.distanceMeters, coreT)
+                  : null;
+              return (
+                <Pressable
+                  key={suggestion.placeId}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    distance
+                      ? t('search.suggestionWithDistance', {
+                          name: suggestion.primaryText,
+                          address: suggestion.secondaryText,
+                          distance,
+                        })
+                      : t('search.suggestionLabel', {
+                          name: suggestion.primaryText,
+                          address: suggestion.secondaryText,
+                        })
+                  }
+                  onPress={() => void pickSuggestion(suggestion)}
+                  testID={`suggestion-${suggestion.placeId}`}
+                  style={[
+                    styles.suggestion,
+                    { borderColor: theme.colors.border, gap: theme.spacing.md },
+                  ]}
+                >
+                  <View style={[styles.suggestionIcon, { backgroundColor: theme.colors.border }]}>
+                    <PinIcon color={theme.colors.text} />
+                  </View>
+                  <View style={styles.fill}>
+                    <AppText variant="heading">{suggestion.primaryText}</AppText>
+                    <AppText variant="secondary" secondary>
+                      {suggestion.secondaryText}
+                    </AppText>
+                  </View>
+                  {distance ? (
+                    <AppText variant="secondary" secondary>
+                      {distance}
+                    </AppText>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+            {/* Google requires its logo next to Places results shown without a map. */}
+            {results.length > 0 ? <GoogleMapsAttribution /> : null}
+          </>
         )}
       </ScrollView>
     </SafeAreaView>

@@ -323,7 +323,7 @@ Details: [release.md](release.md).
 | Cloud Run | Service `routes-proxy` in `us-central1` in each project; 0 to 20 instances, 1 vCPU, 512 MiB |
 | Images | Artifact Registry `routes` (nonprod) holds both environments' images; keeps the newest 5 and deletes images older than 30 days |
 | Accounts | `proxy-deployer@routes-dev-512619` (used by GitHub through Workload Identity Federation, no JSON keys); `proxy-runtime@<project>` in each project (reads the Maps secret) |
-| Cost guards | $50 budget alerts per project; per-API daily and per-minute quota caps; min instances 0; no load balancer or Cloud Armor |
+| Cost guards | Daily Maps quota caps sized for at most $100 a month ([deploy.md → Spend cap](deploy.md#spend-cap-daily-quota-caps)); a budget alert; min instances 0; no load balancer or Cloud Armor |
 
 | Task | Command |
 |---|---|

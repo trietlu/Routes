@@ -98,7 +98,7 @@ Tracked on issue #37. Ticked items are complete for 1.0.
 - App Attest and Cloud Armor (#27).
 - Sentry (#26, #34).
 - Accessibility and dark-mode pass (#25).
-- Raise the production ComputeRoutes quota (now 500 per day) if real usage approaches it.
+- Raise the daily Maps quota caps (production Compute Routes is now 120 per day, about 60 route searches) if real usage approaches them, and recompute the monthly worst case ([deploy.md → Spend cap](deploy.md#spend-cap-daily-quota-caps)).
 
 ### Draft listing text
 

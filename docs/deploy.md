@@ -41,6 +41,21 @@ Choices made to keep the bill near zero:
 - **`ATTEST_MODE_PRODUCTION=off`.** The proxy doesn't verify App Attest yet (#27), so `enforce` would only be a label.
 - **Artifact Registry cleanup policy:** keep the newest 5 images, delete images older than 30 days.
 
+### Spend cap: daily quota caps
+
+Google Cloud budgets only send alerts; they don't stop spending. The cap is the daily quota on each Maps API: once a cap is reached, Google refuses calls until midnight Pacific, and the app shows its "Couldn't load routes" or search error. The caps below keep the worst case (every cap hit every day of a 31-day month) at about $90 of Maps usage, so the total stays under **$100 a month** with Cloud Run.
+
+| Daily cap | `routes-prod` | `routes-nonprod` | Price, Dec 2026 (free per month, shared by the billing account) |
+|---|---|---|---|
+| Compute Routes. Each route search makes 2 calls (with and without tolls). | 120 | 30 | $15 per 1,000 (1,000 free). Toll calculation bills as the Enterprise SKU. |
+| Place Details (`GetPlaceRequest`). One per picked suggestion. | 55 | 15 | Up to $25 per 1,000 (1,000 free). Requesting `displayName` in a session-ending call bills as Enterprise + Atmosphere. |
+| Autocomplete | 320 | 80 | $2.83 per 1,000 (10,000 free) |
+| Unused: route matrix, text and nearby search, photos, reviews, media | 0 | 0 | Set to 0 so a leaked server key can't use them |
+
+Per-minute caps are unchanged. Change the caps in the console (APIs & Services → the API → Quotas & System Limits → the "per day" row → Edit), or through the Service Usage API's `consumerOverrides`. Recompute the worst case when raising them. Google's prices are on the [pricing page](https://developers.google.com/maps/billing-and-pricing/pricing).
+
+**Budget alert:** keep a budget on the billing account (Billing → Budgets & alerts) at $100 a month, with email alerts at 50%, 90% and 100%.
+
 **Privacy: Cloud Run request logs are excluded** in both projects. Cloud Run's automatic request log (`run.googleapis.com/requests`) records the full URL, and autocomplete URLs carry search text and coordinates. That breaks NFR-3 and the [privacy policy](privacy-policy.md). An exclusion on the `_Default` sink drops them. The proxy's own allow-listed line (method, route template, status, latency) still records every request.
 
 ```sh
